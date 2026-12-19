@@ -271,7 +271,11 @@ header h1 svg{width:28px;height:28px}
 .lbm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .lbm h3{font-size:20px;flex:1 1 200px;overflow-wrap:anywhere}
 .lbm small{display:block;color:var(--mute);font-family:"M PLUS Rounded 1c";font-size:13px;margin-top:4px}
-#cf .box{max-width:420px;text-align:center}#cf p{margin:6px 0 16px;font-weight:700}
+#cf .box{max-width:420px;text-align:center}
+.acct{margin-top:16px;padding-top:14px;border-top:2px dashed var(--line);font-size:14px}
+.acct p{margin:4px 0 10px;color:var(--mute)}.acct .warn{color:#c2185b;font-size:13px}
+.gbtn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 2px #dadce0}.gbtn svg{width:20px;height:20px}
+#meBtn .g{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34A853;margin-left:6px;vertical-align:middle}#cf p{margin:6px 0 16px;font-weight:700}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:700;z-index:30;max-width:calc(100% - 32px);text-align:center}
 </style>
 <div class="veil" id="lb" hidden><div class="box" role="dialog" aria-modal="true" aria-label="絵を見る">
@@ -283,7 +287,11 @@ header h1 svg{width:28px;height:28px}
   <div class="lbm"><button class="main" id="lbDl">PNGで保存</button><button id="lbLoad">キャンバスで続きを描く</button><button id="lbDel" hidden>削除</button><span style="flex:1"></span><button id="lbX">とじる</button></div>
 </div></div>
 <div class="veil" id="cf" hidden><div class="box" role="dialog" aria-modal="true"><p id="cfT"></p><div style="display:flex;gap:10px;justify-content:center"><button id="cfNo">やめる</button><button class="main" id="cfYes">OK</button></div></div></div>
-<div class="veil" id="nm" hidden><div class="box" role="dialog" aria-modal="true" style="max-width:420px"><h3 style="font-size:20px">なまえを教えてね</h3><p style="margin:6px 0 12px;color:var(--mute);font-size:14px">絵の下とメンバー表示に出るよ</p><form id="nmForm" style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="nmIn" maxlength="16" placeholder="例：なつ" aria-label="なまえ" style="flex:1 1 160px"><button class="main">OK</button></form></div></div>
+<div class="veil" id="nm" hidden><div class="box" role="dialog" aria-modal="true" style="max-width:420px"><h3 style="font-size:20px">なまえを教えてね</h3><p style="margin:6px 0 12px;color:var(--mute);font-size:14px">絵の下とメンバー表示に出るよ</p><form id="nmForm" style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="nmIn" maxlength="16" placeholder="例：なつ" aria-label="なまえ" style="flex:1 1 160px"><button class="main">OK</button></form>
+  <div id="acct" class="acct">
+    <div id="acGuest"><b>アカウント</b><p>いまは「この端末だけのゲスト」だよ。Googleでログインすると、スマホでもPCでも同じアカウントになって、自分の絵をどこからでも消したりできるよ。</p><button id="gLogin" class="gbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 01-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0012 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 010-4.6V6.6H1.3a12 12 0 000 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 001.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>Googleでログイン</button><p id="inApp" class="warn" hidden>LINEやインスタのアプリ内ブラウザだとGoogleログインできないことがあるよ。右上のメニューから「Safariで開く」「ブラウザで開く」を選んでね。</p></div>
+    <div id="acUser" hidden><b>アカウント</b><p>Googleでログイン中：<span id="acMail"></span><br>スマホとPCで同じアカウントだよ♡</p><button id="gLogout">ログアウト</button></div>
+  </div></div></div>
 <div id="toast" hidden></div>
 
 <script src="firebase-config.js"></script>
@@ -573,8 +581,33 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- name ---------- */
 let myName='';try{myName=localStorage.getItem('oekaki-name')||''}catch{}
 function askName(){$('#nmIn').value=myName;$('#nm').hidden=false;$('#nmIn').focus()}
-$('#nmForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#nmIn').value.trim().slice(0,16);if(!v){toast('なまえを入れてね');return}myName=v;try{localStorage.setItem('oekaki-name',v)}catch{}$('#nm').hidden=true;$('#meBtn').textContent=v;pres()});
-$('#meBtn').onclick=askName;$('#meBtn').textContent=myName||'なまえ';
+let authUser=null;
+const isGoogle=()=>!!(authUser&&!authUser.isAnonymous);
+function showMe(){const b=$('#meBtn');b.replaceChildren(document.createTextNode(myName||'なまえ'));if(isGoogle())b.append(h('span',{class:'g',title:'Googleでログイン中'}));
+  $('#acGuest').hidden=isGoogle();$('#acUser').hidden=!isGoogle();$('#acct').hidden=!db;if(isGoogle())$('#acMail').textContent=authUser.email||authUser.displayName||'';
+  $('#inApp').hidden=!/Line\/|FBAN|FBAV|Instagram|Twitter|MicroMessenger/i.test(navigator.userAgent)}
+function saveName(v){myName=v;try{localStorage.setItem('oekaki-name',v)}catch{}if(db&&isGoogle())db.doc('users/'+uid).set({name:v},{merge:true}).catch(()=>{});showMe();pres()}
+$('#nmForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#nmIn').value.trim().slice(0,16);if(!v){toast('なまえを入れてね');return}$('#nm').hidden=true;saveName(v)});
+$('#nm').addEventListener('click',e=>{if(e.target.id==='nm'&&myName)$('#nm').hidden=true});
+$('#meBtn').onclick=()=>{showMe();askName()};showMe();
+/* Googleログイン：ゲストのアカウントをそのままGoogleにつなぐので、今まで描いた絵も自分のものとして残る */
+$('#gLogin').onclick=async()=>{
+  if(!db)return;const au=firebase.auth(),pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
+  const b=$('#gLogin');b.disabled=true;
+  try{
+    let u;
+    if(au.currentUser&&au.currentUser.isAnonymous){
+      try{u=(await au.currentUser.linkWithPopup(pv)).user}
+      catch(e){if(e.code==='auth/credential-already-in-use'&&e.credential){u=(await au.signInWithCredential(e.credential)).user}else throw e}
+    }else u=(await au.signInWithPopup(pv)).user;
+    const ref=db.doc('users/'+u.uid),d=await ref.get().catch(()=>null);
+    if(!(d&&d.exists))await ref.set({name:myName||(u.displayName||'').slice(0,16)||'だれか'}).catch(()=>{});
+    toast('ログインしたよ♡');setTimeout(()=>location.reload(),600);
+  }catch(e){console.error(e);b.disabled=false;const c=e&&e.code||'';
+    if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+    toast(c==='auth/popup-blocked'?'ポップアップがブロックされたみたい。ブラウザの設定で許可してね':c==='auth/unauthorized-domain'||c==='auth/operation-not-allowed'?'ログインの準備がまだできてないみたい…':/disallowed|web-storage|operation-not-supported/.test(c)?'このブラウザだとログインできないみたい。SafariやChromeで開いてね':'ログインできなかったよ。もう一回ためしてね')}
+};
+$('#gLogout').onclick=async()=>{if(!(await ask('ログアウトするよ？（この端末ではゲストに戻るよ）')))return;try{await firebase.auth().signOut()}catch{}try{localStorage.removeItem('oekaki-name')}catch{}location.reload()};
 
 /* ---------- projects ---------- */
 function renderProjects(){
@@ -668,7 +701,12 @@ route();
 (async()=>{
   const cfg=window.FIREBASE_CONFIG||{};
   if(!window.firebase||!cfg.apiKey||/ここ/.test(cfg.apiKey)){noDb('まだFirebaseの設定が入ってないよ。いまはひとりで描いてPNG保存だけできるよ。');if(cur)open(cur);return}
-  try{firebase.initializeApp(cfg);await firebase.auth().signInAnonymously();uid=firebase.auth().currentUser.uid;db=firebase.firestore()}
+  try{firebase.initializeApp(cfg);const au=firebase.auth();
+    authUser=await new Promise(r=>{const un=au.onAuthStateChanged(u=>{un();r(u)})});
+    if(!authUser)authUser=(await au.signInAnonymously()).user;
+    uid=authUser.uid;db=firebase.firestore();
+    if(isGoogle()){const d=await db.doc('users/'+uid).get().catch(()=>null);const n=d&&d.exists&&d.data().name;if(typeof n==='string'&&n){myName=n.slice(0,16);try{localStorage.setItem('oekaki-name',myName)}catch{}}else if(!myName&&authUser.displayName)saveName(authUser.displayName.slice(0,16))}
+    showMe()}
   catch(e){console.error(e);noDb('サーバーにつながらなかったよ。いまはひとりで描いてPNG保存だけできるよ。');if(cur)open(cur);return}
   const to=setTimeout(()=>{if(!projects.length)$('#plist').replaceChildren(h('p',{class:'empty',text:'つながらないみたい…少し待ってね'}))},10000);
   db.collection('projects').orderBy('at','desc').limit(200).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(to);projects=s.docs.map(d=>({id:d.id,...d.data()}));renderProjects()},e=>{console.error(e);clearTimeout(to);$('#plist').replaceChildren(h('p',{class:'empty',text:'プロジェクトをよみこめなかったよ'}))});
